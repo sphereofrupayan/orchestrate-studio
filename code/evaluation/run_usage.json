@@ -1,0 +1,17 @@
+{
+  "provider": "Google Gemini API",
+  "model": "gemini-flash-lite-latest",
+  "requests": 500,
+  "vlm_calls": 18,
+  "vlm_input_tokens": 21366,
+  "vlm_output_tokens": 1429,
+  "llm_calls": 0,
+  "llm_input_tokens": 0,
+  "llm_output_tokens": 0,
+  "total_calls": 18,
+  "input_tokens": 21366,
+  "output_tokens": 1429,
+  "total_tokens": 22795,
+  "estimated_cost_usd": 0.002031,
+  "vlm_cached_creatives": 36
+}

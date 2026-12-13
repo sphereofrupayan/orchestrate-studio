@@ -1,0 +1,218 @@
+{
+ "ad_57": {
+  "visual_subject": "AI token spend dashboard interface",
+  "on_screen_text": "AI spend changed. Know why.",
+  "element_to_test": "headline focus",
+  "suggested_change": "Test a headline that highlights a specific financial benefit or cost savings metric rather than just asking a question about change."
+ },
+ "ad_66": {
+  "visual_subject": "Battle Royale game logo",
+  "on_screen_text": "INTRODUCING BATTLE ROYALE",
+  "element_to_test": "headline and game logo",
+  "suggested_change": "Add an action-oriented image or player graphic to better showcase the snake draft format and boost engagement."
+ },
+ "ad_25": {
+  "visual_subject": "Platform engineering guide ebook cover",
+  "on_screen_text": "A faster way to tame API sprawl. Platform engineering tips for a growing API footprint.",
+  "element_to_test": "CTA button text",
+  "suggested_change": "Change the CTA button text from 'Read the guide' to 'Download now' to align better with the download intent."
+ },
+ "ad_28": {
+  "visual_subject": "Four colorful phones held by hands",
+  "on_screen_text": "AT&T unlimited starting at $25/mo per line for 4 lines",
+  "element_to_test": "Price display and layout",
+  "suggested_change": "Highlight the $25 price point with a contrasting background color to instantly draw the eye and improve readability."
+ },
+ "ad_94": {
+  "visual_subject": "Nike Air Monarch IV sneaker",
+  "on_screen_text": "Nike Air Monarch IV",
+  "element_to_test": "background environment",
+  "suggested_change": "Add an action-oriented lifestyle background to showcase the shoe's versatility on and off the field."
+ },
+ "ad_36": {
+  "visual_subject": "Stack of colorful leatherette phone cases",
+  "on_screen_text": "Stack Leatherette A Finer Way To Stack",
+  "element_to_test": "Call to action button",
+  "suggested_change": "Add a clear CTA button like 'Shop Now' to drive immediate conversions."
+ },
+ "ad_86": {
+  "visual_subject": "red waist twist disc",
+  "on_screen_text": "",
+  "element_to_test": "product context",
+  "suggested_change": "Include lifestyle imagery showing a person using the waist twist disc to better communicate its fitness purpose."
+ },
+ "ad_09": {
+  "visual_subject": "Apple Watch Series 12",
+  "on_screen_text": "The most accurate heart rate sensing in a wearable.",
+  "element_to_test": "Value proposition and promotional offer",
+  "suggested_change": "Add the Target Circle Card 5% savings offer directly onto the creative to increase purchase intent."
+ },
+ "ad_100": {
+  "visual_subject": "Two models wearing PUMA apparel in a retro-styled room",
+  "on_screen_text": "PUMA APP",
+  "element_to_test": "Value proposition phrasing",
+  "suggested_change": "Highlight specific exclusive app-only discounts or limited sneaker drops to create a stronger sense of urgency for installation."
+ },
+ "ad_99": {
+  "visual_subject": "Woman holding a smartphone in a Puma tracksuit",
+  "on_screen_text": "PUMA logo",
+  "element_to_test": "on-screen text overlay",
+  "suggested_change": "Add bold text highlighting exclusive app-only discounts to drive more installs."
+ },
+ "ad_95": {
+  "visual_subject": "branded shopping bags",
+  "on_screen_text": "Up to 40% off select styles",
+  "element_to_test": "visual subject",
+  "suggested_change": "Test replacing the shopping bags with actual footwear products to better highlight the items included in the sale."
+ },
+ "ad_08": {
+  "visual_subject": "Apple products and accessories",
+  "on_screen_text": "Give the gift of whoa!",
+  "element_to_test": "headline",
+  "suggested_change": "Test a headline that highlights the 5% savings with the Target Circle Card to drive immediate purchase intent."
+ },
+ "ad_132": {
+  "visual_subject": "Woman looking at smoke from a small flask",
+  "on_screen_text": "Cut the bull$pend.",
+  "element_to_test": "headline and text phrasing",
+  "suggested_change": "Test a softer headline to ensure the slang term is universally well-received without alienating professional audiences."
+ },
+ "ad_02": {
+  "visual_subject": "Woman holding a power drill with a child playing nearby",
+  "on_screen_text": "Anchoring furniture keeps homes safer",
+  "element_to_test": "headline text",
+  "suggested_change": "Test incorporating the free kit offer directly into the main headline to increase immediate conversion intent."
+ },
+ "ad_79": {
+  "visual_subject": "white Renault Kangoo Van",
+  "on_screen_text": "RENAULT KANGOO VAN",
+  "element_to_test": "headline and background",
+  "suggested_change": "Add a dynamic background showing the van in a real-world working environment to increase engagement."
+ },
+ "ad_49": {
+  "visual_subject": "woman interacting with NVIDIA server racks",
+  "on_screen_text": "Build your AI factory on NVIDIA DGX SuperPOD",
+  "element_to_test": "visual framing",
+  "suggested_change": "Include a wider shot showing more of the server room environment to emphasize scale."
+ },
+ "ad_27": {
+  "visual_subject": "API Platform Engineering guide mockup",
+  "on_screen_text": "A faster way to tame API sprawl.",
+  "element_to_test": "CTA button text",
+  "suggested_change": "Change the CTA button text from 'Read the guide' to 'Download' to align with the campaign objective and set clear expectations."
+ },
+ "ad_85": {
+  "visual_subject": "male model in black polo shirt",
+  "on_screen_text": "New to Flipkart? Check the first-order offer",
+  "element_to_test": "on-screen text overlay",
+  "suggested_change": "Add bold text highlighting the exact discount percentage on the image to capture immediate attention."
+ },
+ "ad_75": {
+  "visual_subject": "Renault Kangoo Van",
+  "on_screen_text": "RENAULT KANGOO VAN",
+  "element_to_test": "background environment",
+  "suggested_change": "Place the van in a vibrant urban street setting to better highlight its practicality for daily business routes."
+ },
+ "ad_90": {
+  "visual_subject": "red fitness waist twisting disc",
+  "on_screen_text": "Must-Haves from ₹199",
+  "element_to_test": "product image context",
+  "suggested_change": "Show a person actively using the twisting disc to demonstrate its function and value."
+ },
+ "ad_133": {
+  "visual_subject": "Man relaxing in an awkward, impractical designer chair with a laptop",
+  "on_screen_text": "Cut the bull$pend.",
+  "element_to_test": "headline messaging",
+  "suggested_change": "Test a version with a more direct ROI statistic to further emphasize driving revenue over wasted spending."
+ },
+ "ad_04": {
+  "visual_subject": "Woman demonstrating tipping chest of drawers",
+  "on_screen_text": "Anchoring furniture keeps homes safer",
+  "element_to_test": "Headline and supporting text",
+  "suggested_change": "Test replacing the static headline with a bold statistical fact about furniture tip-over incidents to increase urgency."
+ },
+ "ad_06": {
+  "visual_subject": "Apple products grid",
+  "on_screen_text": "Give the gift of whoa!",
+  "element_to_test": "headline text",
+  "suggested_change": "Test a more urgency-driven headline like 'Get Apple Gifts in Time' to increase click-through rates."
+ },
+ "ad_73": {
+  "visual_subject": "Amul Parlour storefront",
+  "on_screen_text": "ALL OF AMUL. ALL IN ONE PLACE.",
+  "element_to_test": "Store location text",
+  "suggested_change": "Replace the specific address with a prominent callout highlighting popular product categories like ice cream and butter to attract a broader audience."
+ },
+ "ad_88": {
+  "visual_subject": "Metallic purple and gold balloons",
+  "on_screen_text": "Prices starting at Rs.99",
+  "element_to_test": "Visual background",
+  "suggested_change": "Replace the plain balloon image with a vibrant lifestyle shot of products to better communicate the shopping experience."
+ },
+ "ad_24": {
+  "visual_subject": "API platform engineering guide ebook mockup",
+  "on_screen_text": "A faster way to tame API sprawl.",
+  "element_to_test": "CTA button text",
+  "suggested_change": "Change the CTA button text from 'Read the guide' to 'Download' to match the ad copy and set clear expectations."
+ },
+ "ad_106": {
+  "visual_subject": "CHAGEE milk tea in a polaroid frame",
+  "on_screen_text": "tearamisu Da Hong Pao Milk tea with Cap",
+  "element_to_test": "product imagery style",
+  "suggested_change": "Replace the illustration style with a high-resolution real photograph of the beverage to enhance visual appeal and appetite appeal."
+ },
+ "ad_96": {
+  "visual_subject": "Black Nike Air Monarch IV sneaker",
+  "on_screen_text": "",
+  "element_to_test": "Background environment",
+  "suggested_change": "Test placing the shoe in an active lifestyle or gym setting instead of a plain white background to better convey the 'put in the work' messaging."
+ },
+ "ad_40": {
+  "visual_subject": "iPhone 18 Pro",
+  "on_screen_text": "Save on a new iPhone 18 Pro",
+  "element_to_test": "product angle and background",
+  "suggested_change": "Add dynamic lifestyle lighting and display trade-in savings value directly on screen to increase purchase intent."
+ },
+ "ad_105": {
+  "visual_subject": "Mint Series drinks",
+  "on_screen_text": "Mint",
+  "element_to_test": "Call to action",
+  "suggested_change": "Add a clear call-to-action button to encourage viewers to order or visit the store."
+ },
+ "ad_17": {
+  "visual_subject": "Man holding sandwich and coffee",
+  "on_screen_text": "trying Dunkin's $6 Meal Deal",
+  "element_to_test": "call to action button",
+  "suggested_change": "Add a prominent CTA button like 'Order Now' to drive immediate conversions."
+ },
+ "ad_37": {
+  "visual_subject": "Black smartphone",
+  "on_screen_text": "Save on a new iPhone 18 Pro by trading in your Android phone.",
+  "element_to_test": "Product angle and background color",
+  "suggested_change": "Introduce a vibrant background color to make the black phone stand out more prominently."
+ },
+ "ad_104": {
+  "visual_subject": "CHAGEE milk tea in a polaroid frame with handwritten notes",
+  "on_screen_text": "tearamisu Da Hong Pao Milk tea with Cap",
+  "element_to_test": "Call to action",
+  "suggested_change": "Add a clear call-to-action button such as 'Order Now' to drive immediate customer conversions."
+ },
+ "ad_11": {
+  "visual_subject": "Apple AirPods Max 2 headphones in multiple color variants",
+  "on_screen_text": "AirPods Max 2",
+  "element_to_test": "Value proposition prominence",
+  "suggested_change": "Add the 5% savings offer directly onto the graphic to increase conversion rates."
+ },
+ "ad_77": {
+  "visual_subject": "orange pickup truck in mountainous landscape",
+  "on_screen_text": "DO MORE. BOOK A 72HR TEST DRIVE.",
+  "element_to_test": "headline text color",
+  "suggested_change": "Test changing the headline text color from blue to white to improve contrast against the black background."
+ },
+ "ad_01": {
+  "visual_subject": "Woman holding power drill with child playing nearby",
+  "on_screen_text": "Anchoring furniture keeps homes safer",
+  "element_to_test": "headline messaging",
+  "suggested_change": "Test a more urgent call-to-action headline that directly emphasizes child safety and free kits."
+ }
+}

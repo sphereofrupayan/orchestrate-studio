@@ -1,0 +1,19 @@
+{
+ "cases": 500,
+ "passed": 500,
+ "stage_fail": {
+  "evidence": 0,
+  "reasoning": 0,
+  "decision": 0
+ },
+ "schema_errors": [],
+ "sample_agreement": "37/37",
+ "allocated": 63359.0,
+ "total_budget": 70136.0,
+ "funded_cases": 497,
+ "failures": {},
+ "model": "gemini-flash-lite-latest",
+ "model_calls": 18,
+ "total_tokens": 22795,
+ "estimated_cost_usd": 0.002
+}

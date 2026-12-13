@@ -1,0 +1,13 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/ai/ask"
+  to = "/.netlify/functions/ai-ask"
+  status = 200
+
+[[redirects]]
+  from = "/api/export/output.csv"
+  to = "/output.csv"
+  status = 200
