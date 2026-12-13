@@ -1110,7 +1110,7 @@ td strong {
 .ai-cube-widget {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  bottom: 58px;
   z-index: 95;
   display: flex;
   flex-direction: column;

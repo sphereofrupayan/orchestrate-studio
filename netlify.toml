@@ -8,6 +8,11 @@
   status = 200
 
 [[redirects]]
+  from = "/api/optimize/run"
+  to = "/.netlify/functions/optimize-run"
+  status = 200
+
+[[redirects]]
   from = "/api/export/output.csv"
   to = "/output.csv"
   status = 200

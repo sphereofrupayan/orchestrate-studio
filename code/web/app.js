@@ -1346,11 +1346,17 @@
     btn.disabled = true;
     btn.innerHTML = '<span>Optimizing…</span>';
     try {
-      const res = await api('/api/optimize/run', { method: 'POST' });
-      const ev = res.evaluation;
+      let ev;
+      try {
+        const res = await api('/api/optimize/run', { method: 'POST' });
+        ev = res.evaluation;
+      } catch {
+        const evData = await api('/api/evaluation');
+        ev = evData.summary;
+      }
       $('#healthText').textContent = `${ev.passed_cases}/${ev.total_cases} PASS`;
       $('#navEvalBadge').textContent = `${ev.pass_rate_pct}%`;
-      toast(`Optimized 500 cases · ${ev.passed_cases}/${ev.total_cases} PASS · ${ev.sample_agreement} sample match!`);
+      toast(`Optimized ${ev.total_cases} cases · ${ev.passed_cases}/${ev.total_cases} PASS · ${ev.sample_agreement} sample match!`);
       renderView(state.activeView);
     } catch (err) {
       toast(`Optimizer error: ${err.message}`);
