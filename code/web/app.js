@@ -93,6 +93,131 @@
     }, 3200);
   }
 
+  const staticCache = {};
+
+  async function fetchStaticJson(staticPath) {
+    if (!staticCache[staticPath]) {
+      const res = await fetch(staticPath);
+      if (!res.ok) throw new Error(`Unable to load ${staticPath}`);
+      staticCache[staticPath] = await res.json();
+    }
+    return structuredClone(staticCache[staticPath]);
+  }
+
+  async function buildRealtimeOverview(params) {
+    const [baseOv, delivs, recs] = await Promise.all([
+      fetchStaticJson('/api-data/overview.json'),
+      fetchStaticJson('/api-data/deliveries.json'),
+      fetchStaticJson('/api-data/recommendations.json'),
+    ]);
+    const df = params.get('date_from') || '';
+    const dt = params.get('date_to') || '';
+    const obj = params.get('objective') || 'all';
+
+    const fd = delivs.filter((x) => {
+      if (df && x.d && x.d < df) return false;
+      if (dt && x.d && x.d > dt) return false;
+      if (obj !== 'all' && x.obj !== obj) return false;
+      return true;
+    });
+
+    let spend = 0, impr = 0, clicks = 0, outcomes = 0, orders = 0;
+    const byDate = {};
+    const byMkt = {};
+    const byCamp = {};
+    const campSet = new Set();
+    const adSet = new Set();
+
+    for (const x of fd) {
+      spend += x.s;
+      impr += x.i;
+      clicks += x.c;
+      outcomes += x.o;
+      orders += x.fo;
+      if (x.cid) campSet.add(x.cid);
+      if (x.aid) adSet.add(x.aid);
+
+      if (x.d) {
+        if (!byDate[x.d]) byDate[x.d] = { date: x.d, spend: 0, impressions: 0, clicks: 0, outcomes: 0 };
+        byDate[x.d].spend = +(byDate[x.d].spend + x.s).toFixed(2);
+        byDate[x.d].impressions += x.i;
+        byDate[x.d].clicks += x.c;
+        byDate[x.d].outcomes += x.o;
+      }
+      if (!byMkt[x.m]) byMkt[x.m] = { market: x.m, spend: 0, impressions: 0, clicks: 0, outcomes: 0, deliveries: 0 };
+      byMkt[x.m].spend = +(byMkt[x.m].spend + x.s).toFixed(2);
+      byMkt[x.m].impressions += x.i;
+      byMkt[x.m].clicks += x.c;
+      byMkt[x.m].outcomes += x.o;
+      byMkt[x.m].deliveries += 1;
+
+      if (x.cid) {
+        if (!byCamp[x.cid]) byCamp[x.cid] = { campaign_id: x.cid, brand: x.b, health: 'healthy', metrics: { spend_usd: 0, outcomes: 0, cost_per_outcome_usd: null } };
+        byCamp[x.cid].metrics.spend_usd = +(byCamp[x.cid].metrics.spend_usd + x.s).toFixed(2);
+        byCamp[x.cid].metrics.outcomes += x.o;
+      }
+    }
+
+    const topCampaigns = Object.values(byCamp)
+      .map((c) => {
+        c.metrics.cost_per_outcome_usd = c.metrics.outcomes > 0 ? +(c.metrics.spend_usd / c.metrics.outcomes).toFixed(2) : null;
+        return c;
+      })
+      .sort((a, b) => b.metrics.spend_usd - a.metrics.spend_usd)
+      .slice(0, 8);
+
+    const recentActivity = [...fd]
+      .sort((a, b) => (b.d || '').localeCompare(a.d || ''))
+      .slice(0, 10)
+      .map((x) => ({
+        delivery_id: x.id,
+        date: x.d,
+        ad_id: x.aid,
+        brand: x.b,
+        campaign_id: x.cid,
+        market: x.ml,
+        spend_usd: x.s,
+        impressions: x.i,
+        clicks: x.c,
+        outcomes: x.o,
+      }));
+
+    const fRecs = (recs.items || []).filter((r) => {
+      if (obj !== 'all' && r.objective !== obj) return false;
+      if (df && r.as_of && r.as_of < df) return false;
+      if (dt && r.as_of && r.as_of > dt) return false;
+      return true;
+    });
+    const optAlloc = fRecs.reduce((acc, r) => acc + Number(r.allocated_usd || 0), 0);
+    const optBudget = fRecs.reduce((acc, r) => acc + Number(r.budget_usd || 0), 0);
+    const optFunded = fRecs.filter((r) => (r.allocations || []).length > 0).length;
+
+    return {
+      ...baseOv,
+      kpis: {
+        ...baseOv.kpis,
+        total_spend_usd: +spend.toFixed(2),
+        total_impressions: impr,
+        total_clicks: clicks,
+        ctr_pct: impr > 0 ? +((clicks / impr) * 100).toFixed(2) : 0,
+        total_outcomes: outcomes,
+        fulfilled_orders: orders,
+        avg_cost_per_outcome_usd: outcomes > 0 ? +(spend / outcomes).toFixed(2) : null,
+        active_campaigns: campSet.size,
+        total_ads: adSet.size,
+        filtered_deliveries: fd.length,
+        filtered_opt_allocated_usd: +optAlloc.toFixed(2),
+        filtered_opt_budget_usd: +optBudget.toFixed(2),
+        filtered_opt_funded: optFunded,
+        filtered_opt_total: fRecs.length,
+      },
+      timeseries: Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date)),
+      markets: Object.values(byMkt).sort((a, b) => b.spend - a.spend).slice(0, 12),
+      top_campaigns: topCampaigns,
+      recent_activity: recentActivity,
+    };
+  }
+
   async function api(path, opts) {
     try {
       const res = await fetch(path, opts);
@@ -106,11 +231,12 @@
     }
     // Static Netlify fallback: map /api/<name>?... -> /api-data/<name>.json
     const [base, qs] = path.split('?');
-    const staticPath = base.replace(/^\/api\//, '/api-data/') + '.json';
-    const res = await fetch(staticPath);
-    if (!res.ok) throw new Error(`Unable to load ${staticPath}`);
-    const data = await res.json();
     const params = new URLSearchParams(qs || '');
+    if (base === '/api/overview') {
+      return buildRealtimeOverview(params);
+    }
+    const staticPath = base.replace(/^\/api\//, '/api-data/') + '.json';
+    const data = await fetchStaticJson(staticPath);
     if (base === '/api/campaigns' && Array.isArray(data.items)) {
       const s = (params.get('search') || '').toLowerCase();
       const obj = params.get('objective') || 'all';
@@ -284,11 +410,16 @@
     const maxD = data.date_bounds.max || '';
     const cc = chartColors();
 
+    const optAllocVal = k.filtered_opt_allocated_usd !== undefined ? k.filtered_opt_allocated_usd : ev.allocated_usd;
+    const optBudgetVal = k.filtered_opt_budget_usd !== undefined ? k.filtered_opt_budget_usd : ev.total_budget_usd;
+    const optFundedVal = k.filtered_opt_funded !== undefined ? k.filtered_opt_funded : ev.funded_cases;
+    const optTotalVal = k.filtered_opt_total !== undefined ? k.filtered_opt_total : ev.total_cases;
+
     $('#pageContent').innerHTML = `
       <div class="editorial-strip">
         <div>
           <h2>Are the Campaigns Working? — Yes, when evidence leads.</h2>
-          <p>Optimized <strong style="color:#c6e832">${fmtUSD(ev.allocated_usd)}</strong> across <strong>${ev.funded_cases}/${ev.total_cases}</strong> client requests · <strong>${ev.sample_agreement}</strong> exact worked-sample match.</p>
+          <p>Optimized <strong style="color:#c6e832">${fmtUSD(optAllocVal)}</strong> across <strong>${optFundedVal}/${optTotalVal}</strong> matching requests · <strong>${ev.sample_agreement}</strong> exact worked-sample match.</p>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <span class="editorial-pill">EVAL SCORE: ${ev.pass_rate_pct}% (${ev.passed_cases}/${ev.total_cases})</span>
@@ -309,13 +440,14 @@
           <button id="ovApplyBtn" class="btn btn-primary" type="button">Apply</button>
           <button id="ovResetBtn" class="btn" type="button">Reset</button>
         </div>
+        <span class="badge badge-cyan mono">LIVE · ${fmtNum(k.filtered_deliveries !== undefined ? k.filtered_deliveries : 2155)} deliveries</span>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card is-highlight">
           <div class="kpi-top"><span class="kpi-label">Optimized Allocation</span><span class="kpi-dot" style="background:#121814"></span></div>
-          <div class="kpi-value">${fmtUSD(ev.allocated_usd)}</div>
-          <div class="kpi-sub">of ${fmtUSD(ev.total_budget_usd)} client request pool</div>
+          <div class="kpi-value">${fmtUSD(optAllocVal)}</div>
+          <div class="kpi-sub">of ${fmtUSD(optBudgetVal)} matching request pool</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Archive Ad Spend</span><span class="kpi-dot" style="background:var(--accent-blue)"></span></div>
@@ -412,12 +544,16 @@
       </div>
     `;
 
-    $('#ovApplyBtn').addEventListener('click', () => {
+    const applyOvFilters = () => {
       state.overviewFilters.date_from = $('#ovDateFrom').value;
       state.overviewFilters.date_to = $('#ovDateTo').value;
       state.overviewFilters.objective = $('#ovObjective').value;
       renderOverview();
-    });
+    };
+    $('#ovApplyBtn').addEventListener('click', applyOvFilters);
+    $('#ovDateFrom').addEventListener('change', applyOvFilters);
+    $('#ovDateTo').addEventListener('change', applyOvFilters);
+    $('#ovObjective').addEventListener('change', applyOvFilters);
     $('#ovResetBtn').addEventListener('click', () => {
       state.overviewFilters = { date_from: '', date_to: '', objective: 'all' };
       renderOverview();
@@ -541,11 +677,13 @@
       `}
     `;
 
-    $('#campFilterBtn').addEventListener('click', () => {
+    const applyCampFilters = () => {
       state.campaignFilters.search = $('#campSearch').value.trim();
       state.campaignFilters.objective = $('#campObjective').value;
       renderCampaigns();
-    });
+    };
+    $('#campFilterBtn').addEventListener('click', applyCampFilters);
+    $('#campObjective').addEventListener('change', applyCampFilters);
     $('#campResetBtn').addEventListener('click', () => {
       state.campaignFilters = { search: '', objective: 'all' };
       renderCampaigns();
@@ -727,13 +865,17 @@
       </div>
     `;
 
-    $('#adApplyBtn').addEventListener('click', () => {
+    const applyAdFilters = () => {
       state.adFilters.search = $('#adSearch').value.trim();
       state.adFilters.ad_source = $('#adSourceFilter').value;
       state.adFilters.media_type = $('#adMediaFilter').value;
       state.adFilters.sort = $('#adSort').value;
       renderAds();
-    });
+    };
+    $('#adApplyBtn').addEventListener('click', applyAdFilters);
+    $('#adSourceFilter').addEventListener('change', applyAdFilters);
+    $('#adMediaFilter').addEventListener('change', applyAdFilters);
+    $('#adSort').addEventListener('change', applyAdFilters);
     $$('.ad-cmp-chk').forEach((chk) => {
       chk.addEventListener('change', () => {
         const id = chk.dataset.adId;
@@ -778,7 +920,7 @@
       openModal(`${a.ad_id} · ${a.campaign_id} · ${a.ad_source}`, `${a.brand} — ${a.cta || 'Creative Variant'}`, `
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="creative-media-box" style="border-radius:14px;height:240px;">
-            ${m.media_type === 'video' && m.exists ? `<video src="${esc(m.url)}" controls preload="metadata"></video>` :
+            ${m.media_type === 'video' && m.exists ? `<video src="${esc(m.url)}#t=0.5" controls preload="metadata" playsinline></video>` :
               m.media_type === 'image' && m.exists ? `<img src="${esc(m.url)}" alt="${esc(a.ad_id)}" />` :
               `<span class="muted">Text-only creative (no attached media)</span>`}
           </div>
@@ -869,7 +1011,7 @@
               <div class="creative-media-box">
                 <span class="badge ${c.media.media_type === 'video' ? 'badge-violet' : 'badge-blue'} creative-media-badge">${esc(c.media.media_type.toUpperCase())}</span>
                 ${c.media.media_type === 'video' && c.media.exists
-                  ? `<video src="${esc(c.media.url)}" controls preload="metadata"></video>`
+                  ? `<video src="${esc(c.media.url)}#t=0.5" controls preload="metadata" playsinline></video>`
                   : c.media.media_type === 'image' && c.media.exists
                   ? `<img src="${esc(c.media.url)}" alt="${esc(c.ad_id)}" loading="lazy" />`
                   : `<span class="muted">Text-only creative</span>`}
@@ -894,11 +1036,13 @@
       `}
     `;
 
-    $('#crFilterBtn').addEventListener('click', () => {
+    const applyCrFilters = () => {
       state.creativeFilters.search = $('#crSearch').value.trim();
       state.creativeFilters.media_type = $('#crMediaType').value;
       renderCreatives();
-    });
+    };
+    $('#crFilterBtn').addEventListener('click', applyCrFilters);
+    $('#crMediaType').addEventListener('change', applyCrFilters);
     $$('[data-open-ad]').forEach((el) => el.addEventListener('click', () => openAdModal(el.dataset.openAd)));
   }
 
@@ -1103,12 +1247,15 @@
       </div>
     `;
 
-    $('#recFilterBtn').addEventListener('click', () => {
+    const applyRecFilters = () => {
       state.recFilters.search = $('#recSearch').value.trim();
       state.recFilters.objective = $('#recObjective').value;
       state.recFilters.status = $('#recStatus').value;
       renderRecommendations();
-    });
+    };
+    $('#recFilterBtn').addEventListener('click', applyRecFilters);
+    $('#recObjective').addEventListener('change', applyRecFilters);
+    $('#recStatus').addEventListener('change', applyRecFilters);
     $('#recResetBtn').addEventListener('click', () => {
       state.recFilters = { search: '', objective: 'all', status: 'all' };
       renderRecommendations();

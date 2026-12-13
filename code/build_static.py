@@ -60,7 +60,44 @@ def main() -> None:
     write_json(API_DATA_DIR / "recommendations.json", ds.get_recommendations_view(limit=500))
     write_json(API_DATA_DIR / "evaluation.json", ds.get_evaluation_view())
 
-    print(f"Built static Netlify bundle in {PUBLIC_DIR} ({len(campaigns)} campaigns, {len(ads)} ads, 500 plans)")
+    # 4. Compact delivery records for real-time client-side filtering on Netlify
+    idx = ds.load_dataset_index()
+    compact_delivs = []
+    for d in idx["deliveries"]:
+        sc = idx["scopes_by_id"].get(d["scope_id"], {})
+        req = idx["requests_by_case"].get(sc.get("case_id", ""), {})
+        ad = idx["ads_by_id"].get(d["ad_id"], {})
+        outs = 0
+        f_orders = 0
+        for o in idx["outcomes_by_delivery"].get(d["delivery_id"], []):
+            if o.get("stage") == "outcome":
+                cnt = ds._safe_int(o.get("count"), 0) or 0
+                outs += cnt
+                ev_low = (o.get("event") or "").lower()
+                if "order" in ev_low or "fulfilled" in ev_low:
+                    f_orders += cnt
+        region = sc.get("region") or ""
+        country = sc.get("country") or ""
+        mkt = region or country or "Unknown"
+        mkt_lbl = f"{region} ({country})" if (region and country) else (region or country or "—")
+        compact_delivs.append({
+            "id": d["delivery_id"],
+            "d": d.get("delivery_date") or "",
+            "s": round(ds._safe_float(d.get("spend_usd"), 0.0) or 0.0, 2),
+            "i": ds._safe_int(d.get("impressions"), 0) or 0,
+            "c": ds._safe_int(d.get("clicks"), 0) or 0,
+            "o": outs,
+            "fo": f_orders,
+            "m": mkt,
+            "ml": mkt_lbl,
+            "cid": ad.get("campaign_id") or req.get("campaign_id") or "",
+            "aid": d["ad_id"],
+            "b": ad.get("brand") or "Unknown",
+            "obj": req.get("objective") or "",
+        })
+    write_json(API_DATA_DIR / "deliveries.json", compact_delivs)
+
+    print(f"Built static Netlify bundle in {PUBLIC_DIR} ({len(campaigns)} campaigns, {len(ads)} ads, 500 plans, {len(compact_delivs)} deliveries)")
 
 
 if __name__ == "__main__":

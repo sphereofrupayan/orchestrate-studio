@@ -416,6 +416,9 @@ def get_overview(date_from: str | None = None, date_to: str | None = None, objec
     total_interactions = 0
     total_outcomes = 0
     fulfilled_orders = 0
+    filtered_deliveries_count = 0
+    matched_campaigns: set[str] = set()
+    matched_ads: set[str] = set()
 
     by_date: dict[str, dict[str, Any]] = defaultdict(lambda: {"date": "", "spend": 0.0, "impressions": 0, "clicks": 0, "outcomes": 0})
     by_market: dict[str, dict[str, Any]] = defaultdict(lambda: {"market": "", "country": "", "spend": 0.0, "impressions": 0, "clicks": 0, "outcomes": 0, "deliveries": 0})
@@ -428,6 +431,12 @@ def get_overview(date_from: str | None = None, date_to: str | None = None, objec
             continue
         if date_to and ddate > date_to:
             continue
+
+        filtered_deliveries_count += 1
+        ad = idx["ads_by_id"].get(d["ad_id"], {})
+        if ad.get("campaign_id"):
+            matched_campaigns.add(ad["campaign_id"])
+        matched_ads.add(d["ad_id"])
 
         sp = _safe_float(d.get("spend_usd"), 0.0) or 0.0
         imp = _safe_int(d.get("impressions"), 0) or 0
@@ -514,6 +523,32 @@ def get_overview(date_from: str | None = None, date_to: str | None = None, objec
 
     all_dates = sorted({d.get("delivery_date") for d in idx["deliveries"] if d.get("delivery_date")})
 
+    # Filtered optimization metrics from output.csv
+    out_rows, _traces, _eval_summary = _read_generated_outputs()
+    source_rows = out_rows if out_rows else idx["sample_outputs"]
+    opt_alloc = 0.0
+    opt_budget = 0.0
+    opt_funded = 0
+    opt_total = 0
+    for row in source_rows:
+        req = idx["requests_by_case"].get(row["case_id"], {})
+        if objective and objective != "all" and req.get("objective") != objective:
+            continue
+        as_of = req.get("as_of") or ""
+        if date_from and as_of and as_of < date_from:
+            continue
+        if date_to and as_of and as_of > date_to:
+            continue
+        opt_total += 1
+        opt_budget += _safe_float(req.get("budget_usd"), 0.0) or 0.0
+        try:
+            allocs = json.loads(row.get("allocations_json") or "[]")
+        except Exception:
+            allocs = []
+        if allocs:
+            opt_funded += 1
+            opt_alloc += sum(_safe_float(a.get("allocation_usd"), 0.0) or 0.0 for a in allocs)
+
     return {
         "kpis": {
             "total_spend_usd": round(total_spend, 2),
@@ -526,9 +561,14 @@ def get_overview(date_from: str | None = None, date_to: str | None = None, objec
             "avg_cost_per_outcome_usd": avg_cpo,
             "total_request_budget_usd": total_request_budget,
             "budget_utilization_pct": round((total_spend / total_request_budget) * 100, 1) if total_request_budget > 0 else None,
-            "active_campaigns": len(idx["briefs"]),
+            "active_campaigns": len(matched_campaigns) if (objective and objective != "all") or date_from or date_to else len(idx["briefs"]),
             "total_requests": len(filtered_requests),
-            "total_ads": len(idx["ads"]),
+            "total_ads": len(matched_ads) if (objective and objective != "all") or date_from or date_to else len(idx["ads"]),
+            "filtered_deliveries": filtered_deliveries_count,
+            "filtered_opt_allocated_usd": round(opt_alloc, 2),
+            "filtered_opt_budget_usd": round(opt_budget, 2),
+            "filtered_opt_funded": opt_funded,
+            "filtered_opt_total": opt_total,
         },
         "date_bounds": {
             "min": all_dates[0] if all_dates else None,
